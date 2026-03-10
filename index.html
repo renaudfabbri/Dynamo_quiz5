@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1C1C0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz Brigade GRETA">
+<title>Quiz Brigade & Plats chauds – GRETA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1A1408;--dk:#1C1C0A;--olive:#3D4A0E;--moss:#5C6E1A;
+  --lime:#8FAF2A;--sage:#C8D98A;--cream:#F7F6EE;--paper:#FCFBF5;
+  --green:#1A5C2E;--greenlt:#EDF5EF;
+  --red:#A02020;--redlt:#FBEAE8;
+  --amber:#B86A10;--amberlt:#FDF0DC;
+  --border:#D8D9B8;--muted:#6A7040;
+  --sh:0 2px 16px rgba(28,28,10,.10);--r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overscroll-behavior:none;}
+
+header{background:var(--dk);overflow:hidden;position:relative;}
+header::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent,transparent 18px,rgba(255,255,255,.018) 18px,rgba(255,255,255,.018) 19px);}
+.hi{display:flex;flex-direction:column;align-items:center;padding:20px 18px 0;text-align:center;position:relative;z-index:1;}
+.logo-pill{display:inline-flex;align-items:center;gap:5px;background:var(--moss);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 13px;border-radius:20px;margin-bottom:9px;}
+header h1{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:900;color:#fff;line-height:1.2;margin-bottom:2px;}
+header p{font-size:.77rem;color:rgba(255,255,255,.6);font-weight:500;padding-bottom:18px;}
+.hstripe{height:4px;background:linear-gradient(90deg,#1C1C0A,var(--moss),var(--lime),var(--moss),#1C1C0A);}
+
+.prog-wrap{background:var(--ink);padding:8px 18px 11px;display:none;}
+.prog-row{display:flex;justify-content:space-between;color:rgba(255,255,255,.55);font-size:.7rem;font-weight:600;margin-bottom:5px;}
+.prog-track{background:rgba(255,255,255,.1);border-radius:8px;height:5px;overflow:hidden;}
+.prog-bar{background:linear-gradient(90deg,var(--olive),var(--lime));height:100%;border-radius:8px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+main{max-width:580px;margin:0 auto;padding:14px 13px 80px;}
+
+.card{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);padding:20px 17px;animation:up .3s ease;}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+
+.th-badge{display:inline-flex;align-items:center;gap:5px;font-size:.67rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 10px;border-radius:16px;color:#fff;margin-bottom:10px;}
+.q-num{font-size:.7rem;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;}
+.q-text{font-size:1rem;font-weight:600;line-height:1.5;color:var(--ink);margin-bottom:16px;white-space:pre-line;}
+
+.opts{display:flex;flex-direction:column;gap:7px;}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border:2px solid var(--border);border-radius:10px;background:var(--cream);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:500;color:var(--ink);text-align:left;width:100%;}
+.opt:hover:not(:disabled){border-color:var(--moss);background:#F0F4DC;}
+.opt:active{transform:scale(.985);}
+.ltr{min-width:24px;height:24px;border-radius:50%;background:var(--paper);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:var(--olive);flex-shrink:0;margin-top:1px;}
+.opt.ok{border-color:var(--green);background:var(--greenlt);}
+.opt.ok .ltr{background:var(--green);border-color:var(--green);color:#fff;}
+.opt.ko{border-color:var(--red);background:var(--redlt);}
+.opt.ko .ltr{background:var(--red);border-color:var(--red);color:#fff;}
+.opt.show-ok{border-color:#2A7A4B;background:var(--greenlt);opacity:.75;}
+.opt.show-ok .ltr{background:#2A7A4B;border-color:#2A7A4B;color:#fff;}
+.opt:disabled{cursor:default;}
+
+.vf{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.vfbtn{padding:14px 8px;border:2px solid var(--border);border-radius:10px;background:var(--cream);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;color:var(--ink);text-align:center;transition:all .15s;}
+.vfbtn .vi{font-size:1.7rem;display:block;margin-bottom:2px;}
+.vfbtn:hover:not(:disabled){border-color:var(--moss);background:#F0F4DC;}
+.vfbtn:disabled{cursor:default;}
+.vfbtn.ok{border-color:var(--green);background:var(--greenlt);}
+.vfbtn.ko{border-color:var(--red);background:var(--redlt);}
+.vfbtn.show-ok{border-color:#2A7A4B;background:var(--greenlt);opacity:.75;}
+
+.fb{margin-top:11px;padding:10px 12px;border-radius:9px;font-size:.84rem;font-weight:500;line-height:1.5;display:none;animation:pop .2s ease;}
+.fb.on{display:block;}
+.fb.ok{background:var(--greenlt);color:#1A3C22;border-left:3px solid var(--green);}
+.fb.ko{background:var(--redlt);color:#6A1A1A;border-left:3px solid var(--red);}
+.fb strong{font-weight:700;}
+.expl{margin-top:3px;font-size:.8rem;opacity:.85;}
+
+.nxt{width:100%;margin-top:12px;padding:13px;background:var(--dk);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;display:none;box-shadow:0 3px 12px rgba(28,28,10,.3);transition:transform .12s;}
+.nxt.on{display:block;animation:up .25s ease;}
+.nxt:active{transform:scale(.97);}
+
+/* HOME */
+.home{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);padding:24px 18px;margin-top:14px;}
+.home-icon{font-size:2.8rem;display:block;text-align:center;margin-bottom:10px;}
+.home h2{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:900;color:var(--olive);text-align:center;margin-bottom:5px;}
+.home-sub{text-align:center;color:var(--muted);font-size:.84rem;font-weight:500;margin-bottom:16px;line-height:1.5;}
+.field-label{font-size:.82rem;font-weight:600;color:var(--ink);margin-bottom:5px;display:block;}
+.field{width:100%;padding:11px 13px;border:2px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:500;color:var(--ink);background:var(--cream);outline:none;transition:border-color .18s;margin-bottom:11px;}
+.field:focus{border-color:var(--moss);}
+.field-err{color:var(--red);font-size:.78rem;font-weight:600;margin-top:-7px;margin-bottom:9px;display:none;}
+.th-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px;}
+.th-item{display:flex;align-items:center;gap:7px;padding:9px 11px;background:var(--cream);border-radius:9px;font-size:.76rem;font-weight:600;color:var(--ink);border:1px solid var(--border);line-height:1.3;}
+.th-item .ic{font-size:1.1rem;flex-shrink:0;}
+.go-btn{width:100%;padding:14px;background:var(--dk);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.98rem;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(28,28,10,.25);transition:transform .12s;}
+.go-btn:active{transform:scale(.97);}
+
+/* RÉSULTATS */
+.res-card{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);padding:22px 17px;margin-top:14px;text-align:center;}
+.ring{width:108px;height:108px;border-radius:50%;margin:0 auto 13px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring .rn{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;color:#fff;line-height:1;}
+.ring .rl{font-size:.68rem;color:rgba(255,255,255,.8);font-weight:600;margin-top:1px;}
+.name-tag{display:inline-block;background:var(--cream);border:1.5px solid var(--border);border-radius:16px;padding:3px 11px;font-size:.8rem;font-weight:600;margin-bottom:12px;}
+.res-card h2{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:900;color:var(--olive);margin-bottom:3px;}
+.res-sub{color:var(--muted);font-size:.82rem;font-weight:500;margin-bottom:15px;line-height:1.4;}
+.th-results{display:flex;flex-direction:column;gap:7px;margin-bottom:18px;text-align:left;}
+.th-row{padding:9px 12px;border-radius:9px;background:var(--cream);border:1px solid var(--border);}
+.th-top{display:flex;justify-content:space-between;margin-bottom:3px;}
+.th-name{font-size:.78rem;font-weight:700;color:var(--ink);}
+.th-sc{font-size:.78rem;font-weight:700;color:var(--olive);}
+.bar{background:var(--border);border-radius:5px;height:5px;overflow:hidden;}
+.bf{height:100%;border-radius:5px;}
+.bf.g{background:linear-gradient(90deg,var(--green),#3EA065);}
+.bf.m{background:linear-gradient(90deg,var(--amber),#E8A83E);}
+.bf.l{background:linear-gradient(90deg,var(--red),#D05050);}
+
+.email-prompt{background:#F2F5E0;border:1.5px solid var(--sage);border-radius:10px;padding:12px 14px;margin-bottom:12px;text-align:left;}
+.email-prompt p{font-size:.82rem;font-weight:600;color:var(--dk);line-height:1.45;}
+.email-btn{width:100%;padding:13px;background:var(--olive);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:9px;box-shadow:0 3px 12px rgba(61,74,14,.3);transition:transform .12s;}
+.email-btn:active{transform:scale(.97);}
+.restart-btn{width:100%;padding:12px;background:var(--cream);color:var(--ink);border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:8px;}
+
+@media(max-width:360px){header h1{font-size:1.2rem;}.q-text{font-size:.93rem;}.th-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hi">
+    <div class="logo-pill">👨‍🍳 GRETA</div>
+    <h1>Brigade & Plats chauds</h1>
+    <p>Évaluation technique – Commis de cuisine · 30 questions</p>
+  </div>
+  <div class="hstripe"></div>
+</header>
+
+<div class="prog-wrap" id="prog-wrap">
+  <div class="prog-row"><span id="prog-txt">Question 1 / 30</span><span id="prog-pct">0 %</span></div>
+  <div class="prog-track"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+</div>
+
+<main>
+
+<!-- ACCUEIL -->
+<div id="s-home">
+  <div class="home">
+    <span class="home-icon">🍳</span>
+    <h2>Quiz Brigade & Plats chauds</h2>
+    <p class="home-sub">30 questions sur l'organisation de la brigade, les rôles et la communication en cuisine, ainsi que les techniques de préparation des plats chauds.</p>
+    <label class="field-label" for="inp-name">👤 Votre prénom et nom :</label>
+    <input class="field" id="inp-name" type="text" placeholder="Ex : Maria Garcia" autocomplete="name" maxlength="60">
+    <div class="field-err" id="name-err">Merci d'indiquer votre prénom et nom.</div>
+    <div class="th-grid">
+      <div class="th-item"><span class="ic">👥</span>Hiérarchie & Rôles<br><small style="opacity:.65;font-size:.7rem">8 questions</small></div>
+      <div class="th-item"><span class="ic">🗣️</span>Communication & Service<br><small style="opacity:.65;font-size:.7rem">7 questions</small></div>
+      <div class="th-item"><span class="ic">🔥</span>Techniques de cuisson<br><small style="opacity:.65;font-size:.7rem">8 questions</small></div>
+      <div class="th-item"><span class="ic">🍲</span>Recettes & Fiches techniques<br><small style="opacity:.65;font-size:.7rem">7 questions</small></div>
+    </div>
+    <button class="go-btn" onclick="tryStart()">▶ Commencer l'évaluation</button>
+  </div>
+</div>
+
+<!-- QUESTION -->
+<div id="s-question" style="display:none">
+  <div class="th-badge" id="th-badge"><span>●</span>&nbsp;<span id="th-lbl">Thème</span></div>
+  <div class="card">
+    <div class="q-num" id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+    <div id="q-opts"></div>
+    <div class="fb" id="fb"></div>
+    <button class="nxt" id="nxt" onclick="nextQ()">Continuer →</button>
+  </div>
+</div>
+
+<!-- RÉSULTATS -->
+<div id="s-results" style="display:none">
+  <div class="res-card">
+    <div class="ring" id="ring">
+      <span class="rn" id="r-score">0/30</span><span class="rl">Score</span>
+    </div>
+    <div class="name-tag" id="r-name">👤 Nom</div>
+    <h2 id="r-title">—</h2>
+    <p class="res-sub" id="r-msg"></p>
+    <div class="th-results" id="th-results"></div>
+    <div class="email-prompt">
+      <p>📧 Envoyez vos résultats à votre formateur en cliquant sur le bouton ci-dessous. Votre messagerie s'ouvrira avec le récapitulatif pré-rempli.</p>
+      <button class="email-btn" onclick="sendEmail()">Envoyer mes résultats par e-mail</button>
+    </div>
+    <button class="restart-btn" onclick="restart()">🔄 Recommencer</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+var EMAIL = 'r.fabbri@fjt-tarbes.fr';
+
+var TH = {
+  T1:{ n:'Hiérarchie & Rôles',        ic:'👥', bg:'#2A3D0A' },
+  T2:{ n:'Communication & Service',   ic:'🗣️', bg:'#1A3A2A' },
+  T3:{ n:'Techniques de cuisson',     ic:'🔥', bg:'#5C2A0A' },
+  T4:{ n:'Recettes & Fiches techniques', ic:'🍲', bg:'#2A1A4A' },
+};
+
+// ══════════════════════════════════════════════════════════════
+//  30 QUESTIONS — niveau avancé
+//  T1 Hiérarchie & Rôles       : 8 questions
+//  T2 Communication & Service  : 7 questions
+//  T3 Techniques de cuisson    : 8 questions
+//  T4 Recettes & Fiches tech.  : 7 questions
+// ══════════════════════════════════════════════════════════════
+var QS = [
+
+  // ── T1 : Hiérarchie & Rôles (8 questions) ────────────────────
+
+  { th:'T1', t:'qcm',
+    q:'Dans la brigade classique codifiée par Auguste Escoffier, quel est l\'ordre hiérarchique correct, du plus élevé au plus bas ?',
+    o:['Sous-chef → Chef de cuisine → Chef de partie → Commis',
+       'Chef de cuisine → Sous-chef → Chef de partie → Commis → Apprenti',
+       'Chef de partie → Chef de cuisine → Sous-chef → Commis',
+       'Chef de cuisine → Chef de partie → Sous-chef → Commis'],
+    a:1,
+    e:'La hiérarchie Escoffier : Chef de cuisine (responsable général) → Sous-chef (adjoint, remplace le chef) → Chef de partie (responsable d\'un poste) → Commis (assiste le chef de partie) → Apprenti. Cette organisation garantit une chaîne de commandement claire et une transmission du savoir structurée.' },
+
+  { th:'T1', t:'qcm',
+    q:'Le "garde-manger" est l\'un des postes de la brigade chaude. Quelles sont ses attributions principales ?',
+    o:['Il est responsable des desserts et de la pâtisserie',
+       'Il gère la préparation des viandes et poissons pour la cuisson, les entrées froides, les salades composées, les terrines et la gestion des stocks réfrigérés',
+       'Il est uniquement chargé de surveiller les chambres froides',
+       'Il s\'occupe exclusivement des bouillons et des fonds de base'],
+    a:1,
+    e:'Le garde-manger est un poste central : préparation et portion des viandes/poissons avant cuisson, réalisation des entrées froides, salades, terrines, galantines, aspics, et gestion des produits réfrigérés. En brigade réduite, c\'est souvent lui qui assure aussi la mise en place de tous les postes.' },
+
+  { th:'T1', t:'vf',
+    q:'VRAI ou FAUX ?\n\nLe commis de cuisine a uniquement un rôle d\'exécution. Il ne doit jamais prendre d\'initiative et doit attendre les instructions de son supérieur avant chaque action.',
+    a:false,
+    e:'FAUX. Le commis doit certes exécuter les consignes, mais son efficacité repose sur son anticipation : anticiper les besoins de son chef de partie, démarrer la mise en place sans attendre, signaler proactivement les ruptures de stock ou problèmes techniques. L\'initiative organisée est une qualité essentielle.' },
+
+  { th:'T1', t:'qcm',
+    q:'Qu\'est-ce que le "tournant" dans une brigade de cuisine ?',
+    o:['Un commis qui effectue uniquement les rotations de produits (FIFO)',
+       'Un cuisinier qualifié qui remplace n\'importe quel chef de partie absent — il doit maîtriser tous les postes',
+       'Le chef de partie responsable du poste rôtisserie uniquement',
+       'Le cuisinier chargé de tourner les légumes (technique de tournage)'],
+    a:1,
+    e:'Le tournant (ou "volant") est un cuisinier expérimenté capable de remplacer n\'importe quel chef de partie. C\'est un poste exigeant qui requiert la maîtrise complète de tous les postes de la brigade. Il est particulièrement précieux les jours de congé ou en cas d\'absence imprévue.' },
+
+  { th:'T1', t:'qcm',
+    q:'Dans la brigade, le "saucier" est considéré comme le poste le plus prestigieux après le sous-chef. Pourquoi ?',
+    o:['Parce qu\'il gère le budget des achats de la cuisine',
+       'Parce qu\'il est responsable de la confection des fonds, des sauces, des braisés et des sautés — le cœur technique de la cuisine française classique',
+       'Parce qu\'il supervise les autres chefs de partie',
+       'Parce qu\'il est chargé de la formation des apprentis'],
+    a:1,
+    e:'Le saucier maîtrise l\'art des fonds (brun, blanc, fumet) et des sauces dérivées — la colonne vertébrale de la cuisine classique française. Il réalise aussi les braisés, les sautés en sauce et les préparations à base de viande et d\'abats. C\'est techniquement le poste le plus complexe de la brigade chaude.' },
+
+  { th:'T1', t:'vf',
+    q:'VRAI ou FAUX ?\n\nLa "mise en place" désigne exclusivement la préparation des ingrédients avant le service. Elle n\'inclut pas la vérification du matériel ni le nettoyage du poste.',
+    a:false,
+    e:'FAUX. La mise en place est globale : elle inclut le nettoyage et l\'organisation du poste, la vérification et la mise à disposition du matériel (couteaux affûtés, récipients calibrés, sondes étalonnées), le contrôle des DLC, ET la préparation des ingrédients. Un poste bien mis en place = un service maîtrisé.' },
+
+  { th:'T1', t:'qcm',
+    q:'Quel est le rôle précis de l\'"aboyeur" pendant le service ?',
+    o:['C\'est le cuisinier chargé d\'aboyer (crier) pour signaler les retards',
+       'C\'est le chef ou sous-chef qui annonce les commandes à voix haute à toute la brigade, coordonne les départs des plats et synchronise la salle et la cuisine',
+       'C\'est le serveur senior qui prend les commandes en salle',
+       'C\'est le commis chargé d\'apporter les plats à l\'office'],
+    a:1,
+    e:'L\'aboyeur est le pivot de la communication pendant le service. Il annonce chaque commande dès sa réception ("Annoncé : 2 sole meunière, 1 magret !"), synchronise les postes pour que tous les plats d\'une même table partent en même temps, et valide les départs ("Envoyez !"). Sans aboyeur efficace, le service se désorganise.' },
+
+  { th:'T1', t:'qcm',
+    q:'La "brigade réduite" est la forme d\'organisation la plus courante en restauration contemporaine. Comment s\'organise-t-elle ?',
+    o:['Chaque cuisinier a un poste unique et spécialisé, identique à la brigade Escoffier',
+       'Les cuisiniers sont polyvalents et assurent plusieurs postes simultanément — un même cuisinier peut gérer entrées chaudes et plats, en fonction du menu et du nombre de couverts',
+       'La brigade réduite n\'a pas de hiérarchie — tout le monde est égal',
+       'Elle repose uniquement sur des apprentis supervisés par le chef'],
+    a:1,
+    e:'En brigade réduite (réalité de 95% des restaurants français), la polyvalence est essentielle. Un cuisinier peut gérer simultanément le poste entrées et le poste plats selon le volume de travail. La communication, l\'anticipation et la maîtrise de plusieurs techniques sont des compétences fondamentales du commis moderne.' },
+
+  // ── T2 : Communication & Service (7 questions) ───────────────
+
+  { th:'T2', t:'qcm',
+    q:'Lors du service, un chef de partie annonce une commande à son commis. Quelle est la réponse professionnelle obligatoire du commis ?',
+    o:['Lever la main pour signaler qu\'il a entendu',
+       'Répéter la commande à voix haute pour confirmer la compréhension ("Oui chef, 2 soles !") — la répétition est un protocole de sécurité contre les erreurs',
+       'Hocher la tête sans rien dire pour ne pas perturber la concentration',
+       'Dire "OK" une seule fois suffit'],
+    a:1,
+    e:'La répétition de la commande est un protocole fondamental en cuisine professionnelle. Elle sert à : confirmer que l\'ordre a été entendu correctement, éviter les erreurs de quantité ou de plat, et donner au chef la certitude que le commis a compris. Ce code de communication évite la majorité des erreurs de service.' },
+
+  { th:'T2', t:'vf',
+    q:'VRAI ou FAUX ?\n\nPendant le service, un commis peut quitter son poste librement pour aller chercher un ingrédient manquant en chambre froide, à condition de prévenir son voisin de poste.',
+    a:false,
+    e:'FAUX. Pendant le service, quitter son poste sans autorisation du chef de partie ou du sous-chef est interdit. La procédure correcte : signaler le manque au supérieur, qui décide de la solution (commis tournant, décision d\'adaptation, micro-pause organisée). Toute absence improvisée peut désorganiser le service.' },
+
+  { th:'T2', t:'qcm',
+    q:'Qu\'est-ce que le "bon de commande" (ou "ticket") dans l\'organisation d\'un service ?',
+    o:['Un document comptable envoyé au fournisseur',
+       'Le document écrit ou numérique émis par la salle qui liste les plats commandés par une table — il déclenche la production en cuisine et sert de référence pour les départs',
+       'Le planning hebdomadaire des tâches de nettoyage',
+       'La fiche de réception des marchandises en début de journée'],
+    a:1,
+    e:'Le bon de commande (ticket de caisse en restauration traditionnelle ou bon de commande numérique) déclenche la production. Il indique la table, le nombre de couverts, les plats commandés et toute demande spéciale (allergie, cuisson particulière). En cuisine, l\'aboyeur l\'annonce à la brigade et il reste affiché jusqu\'à l\'envoi complet de la table.' },
+
+  { th:'T2', t:'qcm',
+    q:'Un client en salle signale une allergie aux crustacés à son serveur. Comment cette information doit-elle circuler en cuisine ?',
+    o:['Le serveur gère seul, la cuisine n\'a pas besoin d\'être informée si le plat commandé ne contient pas de crustacés en ingrédient principal',
+       'L\'information doit être transmise immédiatement et clairement à la cuisine (sur le bon de commande + annonce orale au chef) — le chef vérifie chaque ingrédient et tous les risques de contamination croisée sur le poste',
+       'On informe uniquement le saucier si la sauce contient du bisque',
+       'Le commis adapte la recette de son initiative sans le signaler'],
+    a:1,
+    e:'Les allergènes sont une urgence sanitaire. La procédure : 1. Mention écrite sur le bon de commande. 2. Annonce orale à la brigade ("Allergie crustacés table 5 !"). 3. Le chef vérifie TOUS les ingrédients du plat commandé ET les risques de contamination croisée (même planche, même huile de friture, même poste). Une erreur peut provoquer un choc anaphylactique.' },
+
+  { th:'T2', t:'vf',
+    q:'VRAI ou FAUX ?\n\nLe "coup de feu" désigne le moment de forte pression pendant le service. Un commis bien préparé doit pouvoir traverser le coup de feu sans avoir besoin de demander d\'aide à son chef de partie.',
+    a:false,
+    e:'FAUX. Demander de l\'aide ou signaler qu\'on est débordé est un acte de professionnalisme, pas un aveu de faiblesse. Un commis qui garde pour lui ses difficultés pendant le coup de feu risque de compromettre tout le service. La communication ascendante ("Chef, j\'ai du retard sur les garnitures !") permet au chef de réorganiser rapidement.' },
+
+  { th:'T2', t:'qcm',
+    q:'Qu\'est-ce que la "coupure" dans l\'organisation du travail en cuisine ?',
+    o:['Une coupure électrique nécessitant l\'arrêt de la production',
+       'La période de repos entre le service du midi et celui du soir — le cuisinier pointe, quitte l\'établissement et revient avant le second service',
+       'Un arrêt de production pour nettoyage intermédiaire obligatoire',
+       'La pause réglementaire de 20 minutes toutes les 6 heures de travail'],
+    a:1,
+    e:'La coupure est spécifique à la restauration : après le service du midi (vers 14h-15h), le cuisinier dispose d\'une période de repos (2 à 4h) avant de revenir pour préparer et assurer le service du soir. Cette organisation est encadrée par la convention collective HCR. La durée minimale de repos entre deux services est fixée par accord d\'entreprise.' },
+
+  { th:'T2', t:'qcm',
+    q:'Lors de la passation de poste en fin de service, quelles informations le cuisinier sortant doit-il obligatoirement transmettre à son remplaçant ?',
+    o:['Rien de particulier si le poste est propre',
+       'L\'état des stocks (produits entamés, DLC proches, ruptures), les préparations en cours ou à finir, les consignes spéciales du chef et tout incident survenu pendant le service',
+       'Uniquement les DLC des produits utilisés ce jour',
+       'Seulement si le chef de partie en fait la demande explicite'],
+    a:1,
+    e:'La passation de poste est une obligation professionnelle. Elle garantit la continuité du service et la sécurité alimentaire. Elle inclut obligatoirement : état des stocks et DLC proches, préparations en attente, consignes du chef, incidents techniques (panne, rupture) et informations sur les commandes spéciales à venir.' },
+
+  // ── T3 : Techniques de cuisson (8 questions) ─────────────────
+
+  { th:'T3', t:'qcm',
+    q:'La "réaction de Maillard" est essentielle dans la cuisine des plats chauds. Qu\'est-ce que c\'est ?',
+    o:['La caramélisation des sucres à haute température',
+       'Une réaction chimique entre les acides aminés (protéines) et les sucres réducteurs à partir de 140-150°C, qui produit la croûte dorée et les arômes caractéristiques de la viande saisie, du pain grillé, du café torréfié',
+       'La dénaturation des protéines lors de la cuisson à l\'eau',
+       'L\'oxydation des graisses pendant la friture'],
+    a:1,
+    e:'La réaction de Maillard (du chimiste Louis-Camille Maillard, 1912) se produit entre 140°C et 165°C. Elle est responsable de la coloration brune et des centaines de composés aromatiques créés lors de la saisie des viandes, de la torréfaction, de la cuisson du pain. Elle nécessite une surface sèche (pas d\'humidité) et une chaleur suffisante — c\'est pourquoi on saisit la viande à feu vif.' },
+
+  { th:'T3', t:'qcm',
+    q:'Pour saisir correctement un pavé de saumon à la poêle, quelle est la séquence technique ?',
+    o:['Poêle froide + beurre demi-sel + cuisson à feu doux 10 minutes côté peau',
+       'Poêle très chaude + filet d\'huile neutre (point de fumée élevé) + déposer le poisson côté peau, appuyer légèrement 10 secondes, ne plus toucher jusqu\'à ce que la cuisson remonte aux 2/3 de la hauteur, retourner 30 secondes côté chair, reposer',
+       'Poêle chaude + beurre entier dès le départ + retourner toutes les minutes',
+       'Commencer côté chair, terminer côté peau pour que la peau soit croustillante en dernier'],
+    a:1,
+    e:'Technique du saumon poêlé : 1. Poêle très chaude (l\'huile doit fumer légèrement). 2. Huile neutre (pas de beurre entier qui brûlerait). 3. Côté peau en premier — appuyer pour éviter que la peau se rétracte. 4. Ne jamais déplacer le poisson pendant la cuisson. 5. Quand la cuisson remonte aux 2/3, retourner 30 secondes. 6. Reposer 1 minute hors feu.' },
+
+  { th:'T3', t:'vf',
+    q:'VRAI ou FAUX ?\n\nBraiser et mijoter sont deux techniques identiques : dans les deux cas, l\'aliment cuit lentement dans un liquide à couvert.',
+    a:false,
+    e:'FAUX. Le braisage s\'applique à des pièces entières ou de gros morceaux (joue de bœuf, osso buco), avec très peu de liquide (mouillage à mi-hauteur maximum), longue cuisson à couvert à four doux (150-160°C). Le mijotage (ragoût) utilise des morceaux coupés, un liquide qui couvre complètement, cuisson sur le feu. Les textures et résultats sont différents.' },
+
+  { th:'T3', t:'qcm',
+    q:'Quelle est la différence entre "sauter" et "poêler" en cuisine professionnelle ?',
+    o:['Ce sont deux termes synonymes pour la même technique',
+       'Sauter : cuisson rapide à feu vif de petits morceaux avec matière grasse, en mouvement (légumes, escalopes). Poêler : cuisson d\'une pièce entière ou épaisse à couvert avec corps gras aromatisé, sans coloration excessive — cuisson plus douce',
+       'Sauter se fait toujours sans couvercle, poêler toujours avec couvercle',
+       'Sauter est réservé aux légumes, poêler uniquement aux protéines'],
+    a:1,
+    e:'Sauter (sauté) : cuisson vive et rapide à découvert, petits morceaux ou tranches fines, matière grasse très chaude, mouvement régulier ou retournement fréquent — résultat coloré. Poêler : pièce plus volumineuse, corps gras aromatisé, cuisson douce à mi-couvert, arrosage régulier — résultat moelleux et nacré. Deux techniques, deux résultats.' },
+
+  { th:'T3', t:'qcm',
+    q:'Pour un fond brun de veau, quelle est l\'étape qui donne la couleur et la profondeur aromatique caractéristiques ?',
+    o:['La cuisson longue à frémissement pendant 6 à 8 heures',
+       'Le rissолage (coloration forte au four ou à la cocotte) des os concassés et de la garniture aromatique AVANT le mouillage — la réaction de Maillard sur les os et la caramélisation des légumes créent les pigments et arômes qui passeront dans le fond',
+       'L\'ajout de concentré de tomate en fin de cuisson',
+       'Le dégraissage à froid après réfrigération'],
+    a:1,
+    e:'Le rissolage des os est l\'étape clé du fond brun : os concassés au four à 220°C jusqu\'à coloration brun-acajou profonde (sans brûler — l\'amertume serait rédhibitoire), puis garniture aromatique colorée. Ce sont les réactions de Maillard sur les protéines osseuses et la caramélisation qui donnent la couleur, la profondeur et le goût caractéristiques.' },
+
+  { th:'T3', t:'vf',
+    q:'VRAI ou FAUX ?\n\nPour une cuisson "à la vapeur", l\'aliment doit être plongé directement dans l\'eau bouillante afin de bénéficier de la chaleur de la vapeur qui se dégage.',
+    a:false,
+    e:'FAUX. La cuisson à la vapeur utilise la vapeur d\'eau — l\'aliment est placé AU-DESSUS de l\'eau (dans un panier, un cuit-vapeur ou un four vapeur) sans contact avec l\'eau. Cette technique préserve mieux les vitamines hydrosolubles, les minéraux et les saveurs que la cuisson à l\'eau bouillante par immersion.' },
+
+  { th:'T3', t:'qcm',
+    q:'La "liaison" d\'une sauce peut se faire de plusieurs façons. Laquelle de ces liaisons est dite "à froid" et s\'incorpore en dehors du feu ?',
+    o:['Liaison au roux blanc (beurre + farine cuits ensemble)',
+       'Liaison à la fécule de maïs diluée dans de l\'eau froide',
+       'Liaison au beurre manié',
+       'Montage au beurre froid en parcelles hors du feu — la lécithine du beurre émulsionne la sauce et lui donne brillance et onctuosité, à condition de ne pas dépasser 80°C après incorporation'],
+    a:3,
+    e:'Le montage au beurre (monter au beurre) est une liaison à froid : ajouter du beurre très froid coupé en dés dans la sauce hors du feu (ou à très basse chaleur), en fouettant en mouvements circulaires. La lécithine crée une émulsion stable. Si la sauce dépasse 80°C après incorporation, l\'émulsion se rompt et le beurre se sépare en matière grasse.' },
+
+  { th:'T3', t:'qcm',
+    q:'Quelle est la température interne minimale réglementaire pour une cuisson de volaille (poulet, dinde) en restauration commerciale ?',
+    o:['63°C à cœur', '70°C à cœur', '74°C à cœur — recommandation renforcée pour les volailles en raison du risque Salmonella et Campylobacter', '80°C à cœur'],
+    a:2,
+    e:'La réglementation française recommande 74°C à cœur pour les volailles (contre 63°C pour les autres viandes) en raison du risque élevé de Salmonella et Campylobacter, qui peuvent contaminer toute la masse musculaire lors de l\'éviscération. Vérification obligatoire avec thermomètre sonde au point le plus épais, loin des os (qui conduisent la chaleur).' },
+
+  // ── T4 : Recettes & Fiches techniques (7 questions) ──────────
+
+  { th:'T4', t:'qcm',
+    q:'Une fiche technique de cuisine doit obligatoirement contenir quels éléments pour être utilisable en production ?',
+    o:['Uniquement la liste des ingrédients et leurs quantités',
+       'Le nom de la recette, le nombre de portions, la liste des ingrédients avec grammages précis, les étapes de réalisation dans l\'ordre, les températures et temps de cuisson, le dressage et la photo si possible',
+       'La recette en texte libre sans grammages — les proportions s\'apprennent par expérience',
+       'Uniquement le coût matière et le prix de vente'],
+    a:1,
+    e:'La fiche technique est le document de référence en cuisine professionnelle. Elle garantit la reproductibilité (même résultat quel que soit le cuisinier), la maîtrise du coût matière, et la formation des nouvelles recrues. Sans grammages précis, la recette ne peut pas être reproduite de façon fiable ni coûtée avec précision.' },
+
+  { th:'T4', t:'vf',
+    q:'VRAI ou FAUX ?\n\nPour réaliser un beurre blanc nantais, la réduction de base (échalotes + vin blanc + vinaigre) doit être complètement évaporée avant d\'incorporer le beurre.',
+    a:false,
+    e:'FAUX. La réduction ne doit pas être sèche. Il doit rester une cuillère à soupe environ de liquide concentré — ce liquide aqueux est indispensable pour créer l\'émulsion avec le beurre. Sans cette phase aqueuse, le beurre ne s\'émulsionne pas et la sauce se sépare en matière grasse liquide. La réduction doit être sirupeuse, pas à sec.' },
+
+  { th:'T4', t:'qcm',
+    q:'Un soufflé au fromage s\'affaisse dès la sortie du four. Parmi ces causes, laquelle est la plus fréquente ?',
+    o:['Trop de gruyère dans l\'appareil — excès de poids qui écrase la structure',
+       'Les blancs en neige étaient insuffisamment fermes ET/OU la porte du four a été ouverte pendant la cuisson — le choc thermique fait s\'effondrer les protéines non encore coagulées',
+       'La béchamel de base était trop froide au moment d\'incorporer les blancs',
+       'Le moule n\'a pas été beurré correctement'],
+    a:1,
+    e:'Un soufflé repose sur la structure des blancs en neige dont les bulles d\'air se dilatent à la chaleur. Si les blancs sont trop mous (bulles insuffisantes) ou si la porte est ouverte avant coagulation des protéines (80% du temps de cuisson minimum), la structure s\'effondre. Règle absolue : ne jamais ouvrir le four avant les 4/5 du temps de cuisson.' },
+
+  { th:'T4', t:'qcm',
+    q:'Pour réaliser une quiche lorraine, l\'appareil à quiche (migaine) se compose de :',
+    o:['Farine + lait + œufs (comme une pâte à crêpes épaissie)',
+       'Œufs entiers + crème liquide entière + sel + poivre + muscade — avec lardons fumés blanchis et gruyère râpé pour la version lorraine',
+       'Œufs battus en omelette + fromage râpé uniquement, sans crème',
+       'Crème fraîche épaisse seule, sans œuf, liée à la fécule'],
+    a:1,
+    e:'La migaine (appareil à quiche) classique : 3 œufs entiers + 30 cl de crème entière (ou moitié crème / moitié lait) + sel + poivre blanc + noix de muscade râpée. Pour la lorraine : ajouter lardons fumés blanchis + gruyère râpé. Cuisson à 170°C, 30-35 min, la migaine doit être prise mais encore légèrement tremblotante au centre à la sortie du four.' },
+
+  { th:'T4', t:'vf',
+    q:'VRAI ou FAUX ?\n\nLe "déglaçage" consiste à verser un liquide froid (vin, fond, eau) dans une poêle ou cocotte encore chaude pour dissoudre les sucs caramélisés accrochés au fond — ces sucs constituent la base aromatique d\'une sauce.',
+    a:true,
+    e:'VRAI. Les sucs (appelés aussi "fonds de cuisson" ou "caramel de cuisson") sont des protéines et sucres caramélisés lors de la réaction de Maillard. Le déglaçage les dissout et les remet en suspension dans le liquide, formant une base aromatique concentrée. C\'est le premier geste de la réalisation d\'une sauce à la poêle après une saisie.' },
+
+  { th:'T4', t:'qcm',
+    q:'Pour réaliser un bœuf bourguignon réussi, quelle est l\'étape de préparation préalable indispensable de la viande ?',
+    o:['Couper la viande en gros cubes et la faire mariner 12-24h dans le vin rouge avec les aromates — la marinade attendrit les fibres et pré-aromatise la viande',
+       'Hacher finement la viande avant de la faire revenir',
+       'La viande doit être saisie congelée pour un résultat plus tendre',
+       'Aucune préparation préalable — mettre directement dans la cocotte avec le vin'],
+    a:0,
+    e:'La marinade est l\'étape clé du bœuf bourguignon : cubes de 50-60g de bourguignon (paleron, joue, macreuse) marinés 12-24h dans le bourgogne rouge avec oignons, carottes, bouquet garni, poivre. La marinade attendrit le collagène et imprègne la viande. Ensuite : égoutter, sécher, saisir en forte coloration, braiser 3h à 160°C.' },
+
+  { th:'T4', t:'qcm',
+    q:'Le "fond brun lié" (demi-glace ou jus lié) est la base de nombreuses sauces classiques. Comment obtient-on la consistance nappante d\'un jus lié ?',
+    o:['En ajoutant de la farine directement dans le fond bouillant',
+       'Par réduction longue du fond brun jusqu\'à consistance sirupeuse, et/ou liaison à la fécule de maïs ou à l\'arrow-root dilué — le jus doit napper une cuillère et rouler lentement',
+       'En fouettant le fond froid au mixeur pour incorporer de l\'air',
+       'En ajoutant de la crème fraîche épaisse en fin de réduction'],
+    a:1,
+    e:'Le jus lié s\'obtient par deux méthodes : 1. Réduction : cuire le fond à frémissement jusqu\'à concentration maximale (méthode naturelle, très long). 2. Liaison à la fécule ou à l\'arrow-root (plus rapide) : diluer dans de l\'eau froide, verser en filet dans le fond frémissant en fouettant, cuire 2 min. Test nappant : la sauce doit enrober le dos d\'une cuillère et le sillon tracé avec le doigt doit rester net.' },
+
+];
+
+// ─── ÉTAT ─────────────────────────────────────────────────────
+var cur=0, score=0, answered=false;
+var thSc={}, thTo={};
+var appName='';
+
+function initTh(){
+  Object.keys(TH).forEach(function(k){ thSc[k]=0; thTo[k]=0; });
+  QS.forEach(function(q){ thTo[q.th]++; });
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────
+var SCREENS=['s-home','s-question','s-results'];
+function show(id){
+  SCREENS.forEach(function(s){ document.getElementById(s).style.display='none'; });
+  document.getElementById(id).style.display='block';
+  document.getElementById('prog-wrap').style.display=(id==='s-question')?'block':'none';
+  window.scrollTo(0,0);
+}
+
+// ─── DÉMARRAGE ────────────────────────────────────────────────
+function tryStart(){
+  var n=document.getElementById('inp-name').value.trim();
+  if(!n||n.length<2){ document.getElementById('name-err').style.display='block'; document.getElementById('inp-name').focus(); return; }
+  document.getElementById('name-err').style.display='none';
+  appName=n; initTh(); cur=0; score=0; answered=false;
+  Object.keys(thSc).forEach(function(k){ thSc[k]=0; });
+  show('s-question'); showQ();
+}
+
+// ─── QUESTION ─────────────────────────────────────────────────
+function showQ(){
+  var q=QS[cur]; answered=false;
+  var pct=Math.round(cur/QS.length*100);
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent='Question '+(cur+1)+' / '+QS.length;
+  document.getElementById('prog-pct').textContent=pct+' %';
+  document.getElementById('th-badge').style.background=TH[q.th].bg;
+  document.getElementById('th-lbl').textContent=TH[q.th].ic+' '+TH[q.th].n;
+  document.getElementById('q-num').textContent='Question '+(cur+1)+' sur '+QS.length;
+  document.getElementById('q-text').textContent=q.q;
+  var fb=document.getElementById('fb'); fb.className='fb'; fb.innerHTML='';
+  var nb=document.getElementById('nxt'); nb.className='nxt';
+  nb.textContent=cur<QS.length-1?'Continuer →':'Voir mes résultats 🏁';
+  var cont=document.getElementById('q-opts'); cont.innerHTML='';
+  if(q.t==='qcm'){
+    var wrap=document.createElement('div'); wrap.className='opts';
+    q.o.forEach(function(opt,i){
+      var btn=document.createElement('button'); btn.className='opt';
+      btn.innerHTML='<span class="ltr">'+['A','B','C','D'][i]+'</span><span>'+opt+'</span>';
+      btn.onclick=(function(idx,b){ return function(){ selQCM(idx,b); }; })(i,btn);
+      wrap.appendChild(btn);
+    });
+    cont.appendChild(wrap);
+  } else {
+    var w2=document.createElement('div'); w2.className='vf';
+    var tb=document.createElement('button'); tb.className='vfbtn';
+    tb.innerHTML='<span class="vi">✅</span>VRAI';
+    tb.onclick=(function(b){ return function(){ selVF(true,b); }; })(tb);
+    var fb2=document.createElement('button'); fb2.className='vfbtn';
+    fb2.innerHTML='<span class="vi">❌</span>FAUX';
+    fb2.onclick=(function(b){ return function(){ selVF(false,b); }; })(fb2);
+    w2.appendChild(tb); w2.appendChild(fb2); cont.appendChild(w2);
+  }
+  var card=document.querySelector('.card');
+  if(card){ card.style.animation='none'; card.offsetHeight; card.style.animation=''; }
+}
+
+function selQCM(i,btn){
+  if(answered)return; answered=true;
+  var q=QS[cur];
+  document.querySelectorAll('.opt').forEach(function(b){ b.disabled=true; });
+  var ok=(i===q.a);
+  if(ok){ btn.classList.add('ok'); score++; thSc[q.th]++; }
+  else{ btn.classList.add('ko'); document.querySelectorAll('.opt')[q.a].classList.add('show-ok'); }
+  showFB(ok,q.e);
+  document.getElementById('nxt').classList.add('on');
+}
+
+function selVF(val,btn){
+  if(answered)return; answered=true;
+  var q=QS[cur];
+  document.querySelectorAll('.vfbtn').forEach(function(b){ b.disabled=true; });
+  var ok=(val===q.a);
+  if(ok){ btn.classList.add('ok'); score++; thSc[q.th]++; }
+  else{ btn.classList.add('ko'); document.querySelectorAll('.vfbtn')[q.a===true?0:1].classList.add('show-ok'); }
+  showFB(ok,q.e);
+  document.getElementById('nxt').classList.add('on');
+}
+
+function showFB(ok,expl){
+  var fb=document.getElementById('fb');
+  fb.className='fb on '+(ok?'ok':'ko');
+  fb.innerHTML='<strong>'+(ok?'✅ Bonne réponse !':'❌ Mauvaise réponse.')+'</strong>'+
+    '<div class="expl">💡 '+expl+'</div>';
+}
+
+function nextQ(){ cur++; if(cur>=QS.length) showResults(); else showQ(); }
+
+// ─── RÉSULTATS ────────────────────────────────────────────────
+function showResults(){
+  show('s-results');
+  var pct=Math.round(score/QS.length*100);
+  var ring=document.getElementById('ring');
+  var bg,emoji,title,msg;
+  if(pct>=80){ bg='linear-gradient(135deg,#1A4A2A,#2D7A4A)'; emoji='🏆'; title='Excellent !'; msg='Très bonne maîtrise de la brigade et des techniques de cuisine. Vous êtes prêt pour les coups de feu !'; }
+  else if(pct>=60){ bg='linear-gradient(135deg,#2A3D0A,#5C6E1A)'; emoji='👍'; title='Bon travail !'; msg='Bonne base. Quelques techniques et règles de brigade à consolider.'; }
+  else{ bg='linear-gradient(135deg,#4A2A0A,#8B5010)'; emoji='💪'; title='À renforcer'; msg='Reprenez les fiches techniques et les protocoles de brigade avec votre formateur.'; }
+  ring.style.background=bg;
+  document.getElementById('r-score').textContent=score+'/'+QS.length;
+  document.getElementById('r-name').textContent='👤 '+appName;
+  document.getElementById('r-title').textContent=emoji+' '+title;
+  document.getElementById('r-msg').textContent=msg;
+  var cont=document.getElementById('th-results'); cont.innerHTML='';
+  Object.keys(TH).forEach(function(k){
+    var s=thSc[k], t=thTo[k], p=t>0?Math.round(s/t*100):0;
+    var cls=p>=75?'g':p<50?'l':'m';
+    cont.innerHTML+='<div class="th-row"><div class="th-top">'+
+      '<span class="th-name">'+TH[k].ic+' '+TH[k].n+'</span>'+
+      '<span class="th-sc">'+s+'/'+t+'</span></div>'+
+      '<div class="bar"><div class="bf '+cls+'" style="width:'+p+'%"></div></div></div>';
+  });
+}
+
+// ─── EMAIL ────────────────────────────────────────────────────
+function sendEmail(){
+  var pct=Math.round(score/QS.length*100);
+  var mention=pct>=80?'Excellent':pct>=60?'Bien':'À renforcer';
+  var date=''; try{ date=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){}
+  var body='Résultats – Quiz Brigade & Plats chauds GRETA\n==============================================\n\n';
+  body+='Apprenant : '+appName+'\nDate : '+date+'\nScore : '+score+'/'+QS.length+' ('+pct+'%) – '+mention+'\n\nDétail par thème :\n';
+  Object.keys(TH).forEach(function(k){
+    var s=thSc[k], t=thTo[k], p=t>0?Math.round(s/t*100):0;
+    body+=TH[k].n+' : '+s+'/'+t+' ('+p+'%) → '+(p>=75?'✓ OK':p<50?'✗ À renforcer':'~ Moyen')+'\n';
+  });
+  body+='\n-- Quiz GRETA Brigade & Plats chauds';
+  window.location.href='mailto:'+EMAIL
+    +'?subject='+encodeURIComponent('[Quiz Brigade] '+appName+' – '+pct+'%')
+    +'&body='+encodeURIComponent(body);
+}
+
+function restart(){ show('s-home'); document.getElementById('inp-name').value=''; }
+</script>
+</body>
+</html>
